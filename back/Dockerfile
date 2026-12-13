@@ -1,6 +1,6 @@
 
 # Etapa 1: Build de la aplicación con Maven
-FROM maven:3.9-eclipse-temurin-17-alpine AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 
 WORKDIR /app
 
@@ -17,15 +17,15 @@ COPY src ./src
 RUN mvn clean package -DskipTests -B
 
 # Etapa 2: Imagen runtime con JRE
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-# Mantener actualizado libexpat en la imagen runtime
-RUN apk upgrade --no-cache libexpat
-
-# Crear usuario no-root para seguridad
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system spring \
+    && useradd --system --gid spring spring
 USER spring:spring
 
 # Copiar el JAR desde la etapa de build
