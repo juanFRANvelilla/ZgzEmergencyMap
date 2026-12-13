@@ -64,4 +64,4 @@ gateway:
 database:
   host: postgres-service.postgres.svc.cluster.local
   port: "5432"
-  name: zgzEmergencyMap
+  name: zgzEmergencyMapPre
