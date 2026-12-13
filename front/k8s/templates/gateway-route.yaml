@@ -1,5 +1,39 @@
 {{- $gateway := default (dict) .Values.gateway -}}
-{{- if and .Values.gatewayRoute.enabled (default false $gateway.enabled) }}
+{{- $route := default (dict) .Values.gatewayRoute -}}
+{{- if and $route.enabled (default false $gateway.enabled) }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.gateway.tlsSecret }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  secretName: {{ .Values.gateway.tlsSecret }}
+  issuerRef:
+    name: {{ .Values.gateway.issuer }}
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - {{ $route.host | quote }}
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: jenkins-gateway-certs
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      namespace: {{ $gateway.namespace }}
+  to:
+    - group: ""
+      kind: Secret
+      name: {{ .Values.gateway.tlsSecret }}
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -9,20 +43,39 @@ metadata:
     {{- include "app.labels" . | nindent 4 }}
 spec:
   parentRefs:
-    - name: {{ required "gateway.name is required when gateway is enabled" $gateway.name }}
-      namespace: {{ default "gateway-system" $gateway.namespace }}
-      sectionName: {{ default "https" $gateway.sectionName }}
+    - name: {{ $gateway.name }}
+      namespace: {{ $gateway.namespace }}
+      sectionName: {{ $gateway.sectionName }}
   hostnames:
-    - {{ .Values.gatewayRoute.host | quote }}
-    {{- range .Values.gatewayRoute.additionalHosts }}
-    - {{ . | quote }}
-    {{- end }}
+    - {{ $route.host | quote }}
   rules:
     - matches:
         - path:
             type: PathPrefix
-            value: {{ default "/" .Values.gatewayRoute.path | quote }}
+            value: {{ default "/" $route.path | quote }}
       backendRefs:
         - name: {{ include "app.fullname" . }}-service
           port: {{ .Values.service.port }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "app.fullname" . }}-redirect
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ $gateway.name }}
+      namespace: {{ $gateway.namespace }}
+      sectionName: http
+  hostnames:
+    - {{ $route.host | quote }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 443
+            statusCode: 301
 {{- end }}

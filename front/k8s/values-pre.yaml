@@ -1,0 +1,46 @@
+namespace: pre-zgz-emergency-map-front
+replicaCount: 1
+registry: ghcr.io/juanfranvelilla/zgzemergencymap-front
+image:
+  tag: ""
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+extraEnv:
+  - name: TZ
+    value: UTC
+extraEnvFrom: []
+resources:
+  requests:
+    memory: 64Mi
+    cpu: 100m
+  limits:
+    cpu: 500m
+    memory: 256Mi
+volumes:
+  - name: tmpfs-var-lib-nginx-tmp
+    emptyDir:
+      medium: Memory
+  - name: tmpfs-run-nginx
+    emptyDir:
+      medium: Memory
+volumeMounts:
+  - name: tmpfs-var-lib-nginx-tmp
+    mountPath: /var/lib/nginx/tmp
+  - name: tmpfs-run-nginx
+    mountPath: /run/nginx
+ingress:
+  enabled: false
+gatewayRoute:
+  enabled: true
+  host: pre.zgz-emergency-map.juanfranciscoperez.es
+  path: /
+gateway:
+  enabled: true
+  name: lab
+  namespace: jenkins
+  sectionName: https-zgz-emergency-map-pre
+  issuer: letsencrypt-ovh-prod
+  tlsSecret: zgz-emergency-map-pre-gateway-tls

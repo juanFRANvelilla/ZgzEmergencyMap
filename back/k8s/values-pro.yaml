@@ -1,7 +1,8 @@
-namespace: pro-jf-zgz-emergency-map-back
-replicaCount: 2
-registry: harbor.server.local/danielbeltejar/zgzemergencymap
+namespace: pro-zgz-emergency-map-back
+replicaCount: 1
+registry: ghcr.io/juanfranvelilla/zgzemergencymap-back
 image:
+  tag: ""
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -30,33 +31,37 @@ probes:
     timeoutSeconds: 5
     failureThreshold: 3
 extraEnv:
-- name: "TZ"
-  value: "UTC"
-- name: "JAVA_OPTS"
-  value: "-Xmx1024m -Xms512m -XX:+UseG1GC -XX:MaxGCPauseMillis=100"
+  - name: TZ
+    value: UTC
+  - name: JAVA_OPTS
+    value: "-Xmx1024m -Xms512m -XX:+UseG1GC -XX:MaxGCPauseMillis=100"
 extraEnvFrom:
-- secretRef:
-    name: backend-secrets
+  - secretRef:
+      name: backend-secrets
 resources:
   requests:
-    memory: "1Gi"
+    memory: 1Gi
     cpu: 500m
   limits:
-    memory: "2Gi"
+    memory: 2Gi
     cpu: 2000m
+ingress:
+  enabled: false
 gatewayRoute:
   enabled: true
-  host: "api.zgz-emergency-map.juanfranciscoperez.es"
-  path: "/"
-
+  host: zgz-emergency-map.juanfranciscoperez.es
+  path: /api
+  extraPaths:
+    - /actuator
+  bodySize: 10Mi
 gateway:
   enabled: true
-  name: cilium-public
-  namespace: gateway-system
-  sectionName: https-api-zgz-emergency-map
-
-# Configuración de base de datos
+  name: lab
+  namespace: jenkins
+  sectionName: https-zgz-emergency-map-pro
+  issuer: letsencrypt-ovh-prod
+  tlsSecret: zgz-emergency-map-pro-gateway-tls
 database:
-  host: "zgz-emergency-map-db-rw.pro-jf-zgz-emergency-map-back.svc.cluster.local"
+  host: postgres-service.postgres.svc.cluster.local
   port: "5432"
-  name: "zgzEmergencyMap"
+  name: zgzEmergencyMap

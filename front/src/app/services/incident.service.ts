@@ -8,7 +8,7 @@ import { Incident, IncidentListResponse, IncidentModel } from '../models/inciden
 })
 export class IncidentService {
   // Backend URL configuration - should be replaced with environments if needed
-  private apiUrl = 'https://api.zgz-emergency-map.juanfranciscoperez.es';
+  private apiUrl = '/api';
 
   constructor(private http: HttpClient) { }
 

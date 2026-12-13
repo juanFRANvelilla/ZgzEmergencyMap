@@ -1,45 +1,46 @@
-namespace: pro-jf-zgz-emergency-map-front
-replicaCount: 2
-registry: harbor.server.local/danielbeltejar/zgzemergencymap
+namespace: pro-zgz-emergency-map-front
+replicaCount: 1
+registry: ghcr.io/juanfranvelilla/zgzemergencymap-front
 image:
+  tag: ""
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
 extraEnv:
-- name: "TZ"
-  value: "UTC"
-- name: "API_URL"
-  value: "https://api.zgz-emergency-map.juanfranciscoperez.es"
+  - name: TZ
+    value: UTC
 extraEnvFrom: []
 resources:
   requests:
-    memory: "64Mi"
+    memory: 64Mi
     cpu: 100m
   limits:
     cpu: 500m
-    memory: "256Mi"
+    memory: 256Mi
 volumes:
-- name: tmpfs-var-lib-nginx-tmp
-  emptyDir:
-    medium: Memory
-- name: tmpfs-run-nginx
-  emptyDir:
-    medium: Memory
+  - name: tmpfs-var-lib-nginx-tmp
+    emptyDir:
+      medium: Memory
+  - name: tmpfs-run-nginx
+    emptyDir:
+      medium: Memory
 volumeMounts:
-- name: tmpfs-var-lib-nginx-tmp
-  mountPath: /var/lib/nginx/tmp
-- name: tmpfs-run-nginx
-  mountPath: /run/nginx
+  - name: tmpfs-var-lib-nginx-tmp
+    mountPath: /var/lib/nginx/tmp
+  - name: tmpfs-run-nginx
+    mountPath: /run/nginx
+ingress:
+  enabled: false
 gatewayRoute:
   enabled: true
-  host: "zgz-emergency-map.juanfranciscoperez.es"
-  additionalHosts: []
-  path: "/"
-
+  host: zgz-emergency-map.juanfranciscoperez.es
+  path: /
 gateway:
   enabled: true
-  name: cilium-public
-  namespace: gateway-system
-  sectionName: https-zgz-emergency-map
+  name: lab
+  namespace: jenkins
+  sectionName: https-zgz-emergency-map-pro
+  issuer: letsencrypt-ovh-prod
+  tlsSecret: zgz-emergency-map-pro-gateway-tls
