@@ -71,19 +71,9 @@
             [class.selected]="currentMapStyle === 'SATELLITE'"
             (click)="onStyleChange('SATELLITE')"
           >
-            <img src="assets/img/satellite-style.png" alt="Mapa oscuro">
-            <span>Satelite</span>
-            <div class="check-icon" *ngIf="currentMapStyle === 'DARK'">✓</div>
-          </button>
-
-          <button 
-            class="layer-option" 
-            [class.selected]="currentMapStyle === 'LIGHT'"
-            (click)="onStyleChange('LIGHT')"
-          >
-            <img src="assets/img/light-style.png" alt="Mapa claro">
-            <span>Claro</span>
-            <div class="check-icon" *ngIf="currentMapStyle === 'LIGHT'">✓</div>
+            <img src="assets/img/satellite-style.png" alt="Mapa satélite">
+            <span>Satélite</span>
+            <div class="check-icon" *ngIf="currentMapStyle === 'SATELLITE'">✓</div>
           </button>
 
           <button 

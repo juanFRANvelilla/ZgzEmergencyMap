@@ -58,7 +58,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedDate: string = '';
   maxDate: string = '';
   showOnlyOpen: boolean = false;
-  currentMapStyle: 'OSM' | 'LIGHT' | 'DARK' | 'SATELLITE' = 'OSM';
+  currentMapStyle: 'OSM' | 'DARK' | 'SATELLITE' = 'OSM';
   showLayerMenu: boolean = false;
   
   showMap: boolean = true;
@@ -443,7 +443,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showLayerMenu = !this.showLayerMenu;
   }
 
-  onStyleChange(style: 'OSM' | 'LIGHT' | 'DARK' | 'SATELLITE'): void {
+  onStyleChange(style: 'OSM' | 'DARK' | 'SATELLITE'): void {
     this.currentMapStyle = style;
     this.showLayerMenu = false; // Cerrar el menú después de seleccionar
     this.updateMapStyle();
@@ -462,11 +462,6 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'DARK':
         tileLayer.setSource(new XYZ({
           url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        }));
-        break;
-      case 'LIGHT':
-        tileLayer.setSource(new XYZ({
-          url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
         }));
         break;
       case 'SATELLITE':
