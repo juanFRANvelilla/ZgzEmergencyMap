@@ -461,12 +461,12 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         break;
       case 'DARK':
         tileLayer.setSource(new XYZ({
-          url: 'https://{a-c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
         }));
         break;
       case 'LIGHT':
         tileLayer.setSource(new XYZ({
-          url: 'https://{a-c}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
+          url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
         }));
         break;
       case 'SATELLITE':
